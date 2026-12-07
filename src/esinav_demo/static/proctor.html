@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gözetmen paneli — e-Sınav demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Kisi<span>Kontrol</span></a>
+    <span class="place" id="exam-title">Gözetmen paneli</span>
+    <div class="right">
+      <label class="row small" style="font-weight:400;gap:6px;margin:0"><input type="checkbox" id="sound" checked> Sesli uyarı</label>
+      <span class="row small" style="gap:6px"><span class="bubble idle" id="live-dot"></span><span id="live-text">Bağlanıyor</span></span>
+    </div>
+  </header>
+
+  <div class="proctor-layout">
+    <main class="proctor-main">
+      <h1 class="visually-hidden">Gözetmen paneli</h1>
+      <div class="counters" aria-live="polite">
+        <div class="counter"><b id="c-total">0</b><span>öğrenci</span></div>
+        <div class="counter"><b id="c-exam">0</b><span>sınavda</span></div>
+        <div class="counter"><b id="c-wait">0</b><span>doğrulama aşamasında</span></div>
+        <div class="counter" id="c-alert-box"><b id="c-alert">0</b><span>şu anda uyarıda</span></div>
+      </div>
+      <div class="legend" id="legend" aria-label="İşaret açıklamaları"></div>
+      <div class="tiles" id="tiles"></div>
+      <p class="empty" id="empty">Henüz sınava giren öğrenci yok. <a href="/ogrenci" target="_blank" rel="noopener">Öğrenci sayfasını</a> başka bir pencerede açın.</p>
+    </main>
+    <aside class="feed" aria-labelledby="feed-title">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="feed-title">Olay akışı</h2>
+        <label class="row small" style="font-weight:400;gap:6px;margin:0"><input type="checkbox" id="only-alerts"> Yalnızca uyarılar</label>
+      </div>
+      <div id="feed" aria-live="polite"></div>
+    </aside>
+  </div>
+
+  <dialog class="drawer" id="drawer" aria-labelledby="d-name">
+    <div class="drawer-head">
+      <div><h2 id="d-name"></h2><p class="muted" id="d-sub"></p></div>
+      <div class="row">
+        <a class="btn secondary small" id="d-report" target="_blank" rel="noopener">Rapor</a>
+        <button class="btn secondary small" id="d-close">Kapat</button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <div class="compare">
+        <figure><img id="d-official" alt="Resmi fotoğraf"><figcaption>ÖBS'deki resmi fotoğraf</figcaption></figure>
+        <figure>
+          <img id="d-live" alt="Öğrencinin anlık kamera görüntüsü" hidden>
+          <div class="ph" id="d-live-ph">Canlı görüntü kapalı</div>
+          <figcaption class="row" style="justify-content:space-between">Anlık kamera görüntüsü (kaydedilmez)
+            <button class="btn secondary small" id="d-live-btn">Görüntüyü aç</button></figcaption>
+        </figure>
+      </div>
+      <dl class="facts" id="d-facts"></dl>
+      <div class="bubbles" id="d-bubbles"></div>
+      <div class="stack">
+        <form class="row" id="d-msg-form" style="flex-wrap:nowrap">
+          <label for="d-msg" class="visually-hidden">Öğrenciye mesaj</label>
+          <input id="d-msg" type="text" maxlength="500" placeholder="Öğrenciye mesaj yazın">
+          <button class="btn" type="submit">Gönder</button>
+        </form>
+        <div class="row">
+          <button class="btn secondary small" id="d-ack">Uyarıları gördüm</button>
+          <button class="btn secondary small" id="d-retry" hidden>Yeniden doğrulama izni ver</button>
+          <button class="btn secondary small" id="d-note">Not ekle</button>
+          <button class="btn danger small" id="d-end">Sınavı sonlandır</button>
+        </div>
+      </div>
+      <section aria-labelledby="d-tl-title"><h3 id="d-tl-title">Zaman çizelgesi</h3><div id="d-timeline"></div></section>
+    </div>
+  </dialog>
+
+  <script type="module" src="/static/js/proctor.js"></script>
+</body>
+</html>
