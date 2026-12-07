@@ -1,99 +1,123 @@
 # KisiKontrol
 
-**Identity verification and real-time exam monitoring for ESTÜ's web-based e-Sınav.**
-Developed for Eskişehir Technical University's IT Department (BİDB).
+**Türkçe** · [English](README.en.md)
 
-> Private repository. Developed for an institutional system; do not publish without BİDB's approval.
+**ESTÜ'nün web tabanlı e-Sınav sistemi için kimlik doğrulama ve gerçek zamanlı sınav izleme.**
+Eskişehir Teknik Üniversitesi Bilgi İşlem Daire Başkanlığı (BİDB) için geliştirilmiştir.
 
-Students take the exam on their own laptops in a browser. A small script in the exam page sends
-two camera frames per second to the KisiKontrol server, which
+> Özel (private) depo. Kurumsal bir sistem için geliştirilmiştir; BİDB'nin onayı olmadan
+> yayımlanmamalıdır.
 
-1. **verifies** that the person is the registered student by comparing the live face with the
-   official registry photo, with liveness detection so a printed photo or a phone screen cannot pass;
-2. **monitors** the exam and tells the proctor, with tolerances so a dropped pencil does not
-   raise an alarm, when:
+Öğrenciler sınava kendi dizüstü bilgisayarlarında, tarayıcıdan girer; bilgisayarlarına hiçbir
+şey kurulmaz. Sınav sayfasına eklenen küçük bir betik, kameradan saniyede iki kare alıp
+KisiKontrol sunucusuna gönderir. Sunucu:
 
-| Violation | Meaning | Start tolerance |
+1. **Doğrular:** Kameradaki kişinin kayıtlı öğrenci olduğunu, canlı yüzü ÖBS'deki resmi
+   fotoğrafla karşılaştırarak kontrol eder. Canlılık kontrolü sayesinde basılı fotoğraf veya
+   telefon ekranı ile doğrulama geçilemez.
+2. **İzler:** Sınav boyunca aşağıdaki durumları gözetmene bildirir. Toleranslar sayesinde
+   düşen bir kalemi almak için eğilmek alarm üretmez.
+
+| İhlal | Anlamı | Başlama toleransı |
 |---|---|---|
-| `USER_MISSING` | no face in the camera | 3 s |
-| `MULTIPLE_FACES` | a second person is visible | 2 s |
-| `IDENTITY_MISMATCH` | the person does not match the registered student | 0.5 s |
-| `SPOOFING_ATTEMPT` | a photo or a screen is held up | 5 s |
-| `STREAM_INTERRUPTED` | the camera stream stopped | 5 s |
+| `USER_MISSING` | kamerada yüz yok | 3 sn |
+| `MULTIPLE_FACES` | ikinci bir kişi görünüyor | 2 sn |
+| `IDENTITY_MISMATCH` | kameradaki kişi kayıtlı öğrenci değil | 0,5 sn |
+| `SPOOFING_ATTEMPT` | kameraya fotoğraf veya ekran tutuluyor | 5 sn |
+| `STREAM_INTERRUPTED` | kamera görüntüsü kesildi | 5 sn |
 
-KisiKontrol only reports; **the proctor always decides**. **No image is ever stored.**
+Uyarılar (ihlal sayılmaz): `LOW_LIGHT` (ortam çok karanlık), `LOOKING_AWAY` (uzun süre başka
+yere bakma).
+
+KisiKontrol yalnızca **bildirir**; **karar her zaman gözetmenindir**. **Hiçbir görüntü
+kaydedilmez.**
 
 ```
-Student browser ──JPEG 2/s──▶ KisiKontrol server ◀──sessions / events──▶ e-Sınav backend ──▶ Proctor
-   (SDK, untrusted)           (models + rules)        (trusted, API key)
+Öğrenci tarayıcısı ──JPEG 2/sn──▶ KisiKontrol sunucusu ◀──oturum / olaylar──▶ e-Sınav backend ──▶ Gözetmen
+   (SDK, güvenilmez)              (modeller + kurallar)       (güvenilir, API anahtarı)
 ```
 
-## Run the demo (Windows, macOS or Linux)
+## Demoyu çalıştırma (Windows, macOS veya Linux)
 
-Requirements: Python ≥ 3.11, [uv](https://docs.astral.sh/uv/), a webcam, Chrome/Edge/Firefox.
+Gerekenler: [uv](https://docs.astral.sh/uv/) (Python'ı kendisi kurar), bir web kamerası,
+güncel Chrome, Edge veya Firefox.
 
 ```bash
 git clone https://github.com/furkanselimozkan07/kisikontrol-exam-verification.git
 cd kisikontrol-exam-verification
 uv sync
-uv run python tools/download_models.py     # ~42 MB, SHA-256 verified
-uv run kisikontrol-demo                    # opens http://localhost:8000
+uv run python tools/download_models.py     # ~41 MB, SHA-256 ile doğrulanır
+uv run kisikontrol-demo                    # http://localhost:8000 adresini açar
 ```
 
-Then follow [`docs/demo-guide.md`](docs/demo-guide.md): register a student with a photo
-(ÖBS page), open the proctor dashboard in one window and take the exam as the student in another.
+Ardından [`docs/demo-guide.md`](docs/demo-guide.md) adımlarını izleyin: ÖBS sayfasından
+fotoğraflı bir öğrenci kaydedin, bir pencerede gözetmen panelini açın, diğer pencerede öğrenci
+olarak sınava girin.
 
-## What is in the box
+| Sayfa | Adres | Görevi |
+|---|---|---|
+| Ana sayfa | http://localhost:8000 | bağlantılar ve sunucu durumu |
+| ÖBS kaydı | http://localhost:8000/kayit | üniversite öğrenci kaydının yerine geçer |
+| Öğrenci | http://localhost:8000/ogrenci | SDK'nın gömülü olduğu sınav sayfası |
+| Gözetmen | http://localhost:8000/gozetmen | canlı izleme paneli |
 
-| Part | Where |
+## Depoda neler var
+
+| Bölüm | Konum |
 |---|---|
-| Server (FastAPI, WebSocket control + stream channels, worker pool) | `src/kisikontrol/` |
-| Business rules (pure Python, no I/O) | `src/kisikontrol/domain/` |
-| Browser SDK (no build step) | `src/kisikontrol/static/kisikontrol-client.js` |
-| Demo e-Sınav: ÖBS registry, student exam flow, proctor dashboard, reports | `src/esinav_demo/` |
-| Tests: unit, contract, adapters (real models), integration, E2E in Chromium | `tests/` |
-| Tools: model download, test assets, schema export, benchmark | `tools/` |
+| Sunucu (FastAPI, WebSocket kontrol + akış kanalları, işçi süreç havuzu) | `src/kisikontrol/` |
+| İş kuralları (saf Python, G/Ç yok) | `src/kisikontrol/domain/` |
+| Tarayıcı SDK'sı (derleme adımı yok) | `src/kisikontrol/static/kisikontrol-client.js` |
+| Demo e-Sınav: ÖBS kaydı, öğrenci sınav akışı, gözetmen paneli, raporlar | `src/esinav_demo/` |
+| Testler: birim, sözleşme, adaptör (gerçek modeller), entegrasyon, Chromium'da uçtan uca | `tests/` |
+| Araçlar: model indirme, test görselleri, şema dışa aktarma, performans ölçümü | `tools/` |
 
-## Quality
+## Kalite
 
-- ~180 automated tests: property-based tests for the tolerance logic, contract tests that keep
-  the protocol document and code in sync, real-model tests on public-domain faces, and a full
-  browser journey with a fake webcam video.
-- `ruff`, `mypy --strict`, GitHub Actions on Ubuntu and Windows.
-- Measured cost: **43 ms per frame (p50)** on one CPU core → see the capacity plan.
+- 205 otomatik test (satır kapsamı %90, iş kuralları %94–100): tolerans mantığı için
+  özellik tabanlı (property-based) testler, protokol belgesini kodla senkron tutan sözleşme
+  testleri, telifsiz yüz görselleriyle gerçek model testleri ve sahte kamera videosuyla tam
+  tarayıcı senaryosu.
+- `ruff`, `mypy --strict`, Ubuntu ve Windows üzerinde GitHub Actions, Docker imajı.
+- Ölçülen maliyet: tek CPU çekirdeğinde **kare başına 43 ms (p50)** → kapasite planına bakın.
 
 ```bash
-uv run pytest -m "not e2e"      # fast suite
-uv run pytest                   # everything, incl. the browser test
+uv run pytest -m "not e2e"      # hızlı test takımı
+uv run pytest                   # tarayıcı testi dahil hepsi
 ```
 
-## Documentation
+## Belgeler
 
-| Document | Content |
+Kaynak kod, commit mesajları ve teknik belgeler yazılım dünyasındaki yaygın uygulamaya uygun
+olarak İngilizcedir. Projenin tamamını Türkçe anlatan belge teknik rapordur.
+
+| Belge | İçerik |
 |---|---|
-| [Requirements (SRS)](docs/01-requirements.md) | what the system must do, with traceability to tests |
-| [Open questions](docs/02-open-questions.md) | assumptions and BİDB's answers |
-| [Architecture](docs/03-architecture.md) | components, state machine, tolerance algorithm, scaling |
-| [Protocol v1](docs/04-protocol.md) · [schema](docs/schema/protocol-v1.json) | the contract with e-Sınav |
-| [Test strategy](docs/05-test-strategy.md) | how correctness is proven |
-| [Roadmap](docs/06-roadmap.md) | milestones and risks |
-| [Development process](docs/07-development-process.md) | git flow, definition of done, working with Claude |
-| [Capacity plan](docs/08-capacity-plan.md) | measured cost, hardware for 100 / 300 / 1000 students |
-| [Integration guide](docs/integration-guide.md) | for the e-Sınav team |
-| [Deployment](docs/deployment.md) | Docker, nginx, configuration |
-| [Decisions (ADR)](docs/adr/) | why it is built this way |
-| [Devlog](docs/devlog/) | day-by-day notes |
+| [**Teknik rapor**](docs/teknik-rapor.md) | projenin tamamı tek belgede, BİDB için (Türkçe) |
+| [Demo rehberi](docs/demo-guide.md) | 10 dakikalık sunum senaryosu |
+| [Gereksinimler (SRS)](docs/01-requirements.md) | sistemin yapması gerekenler, testlerle izlenebilirlik |
+| [Açık sorular](docs/02-open-questions.md) | varsayımlar ve BİDB'nin cevapları |
+| [Mimari](docs/03-architecture.md) | bileşenler, durum makinesi, tolerans algoritması, ölçekleme |
+| [Protokol v1](docs/04-protocol.md) · [şema](docs/schema/protocol-v1.json) | e-Sınav ile sözleşme |
+| [Test stratejisi](docs/05-test-strategy.md) | doğruluğun nasıl kanıtlandığı |
+| [Yol haritası](docs/06-roadmap.md) | kilometre taşları ve riskler |
+| [Geliştirme süreci](docs/07-development-process.md) | git akışı, "bitti" tanımı |
+| [Kapasite planı](docs/08-capacity-plan.md) | ölçülen maliyet, 100 / 300 / 1000 öğrenci için donanım |
+| [Entegrasyon rehberi](docs/integration-guide.md) | e-Sınav ekibi için |
+| [Kurulum](docs/deployment.md) | Docker, nginx, yapılandırma |
+| [Kararlar (ADR)](docs/adr/) | neden böyle tasarlandığı |
+| [Geliştirme günlüğü](docs/devlog/) | gün gün notlar |
 
-## Models and licences
+## Modeller ve lisanslar
 
-| Model | Purpose | Licence |
+| Model | Amaç | Lisans |
 |---|---|---|
-| YuNet (OpenCV Zoo) | face detection + landmarks | MIT |
-| SFace (OpenCV Zoo) | face embedding | Apache-2.0 |
-| MiniFASNet V2 / V1SE (Silent-Face-Anti-Spoofing) | liveness | Apache-2.0 |
+| YuNet (OpenCV Zoo) | yüz tespiti + yüz noktaları | MIT |
+| SFace (OpenCV Zoo) | yüz öznitelik vektörü | Apache-2.0 |
+| MiniFASNet V2 / V1SE (Silent-Face-Anti-Spoofing) | canlılık | Apache-2.0 |
 
-The first prototype (Haar cascade + LBP, October 2026) is archived in
-[`legacy/prototype-v0`](legacy/prototype-v0/NOTES.md).
+İlk prototip (Haar cascade + LBP, Ekim 2026) [`legacy/prototype-v0`](legacy/prototype-v0/NOTES.md)
+klasöründe arşivlenmiştir.
 
-## Author
-Furkan Selim Özkan — Computer Engineering, Eskişehir Technical University
+## Geliştiren
+Furkan Selim Özkan — Bilgisayar Mühendisliği, Eskişehir Teknik Üniversitesi
