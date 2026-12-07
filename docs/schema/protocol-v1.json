@@ -1,0 +1,1077 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KisiKontrol protocol v1",
+  "description": "Envelope plus payload schemas per channel and message type.",
+  "envelope": {
+    "properties": {
+      "v": {
+        "title": "V",
+        "type": "integer"
+      },
+      "type": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Type",
+        "type": "string"
+      },
+      "id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Id",
+        "type": "string"
+      },
+      "ts": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ts"
+      },
+      "session_id": {
+        "anyOf": [
+          {
+            "maxLength": 64,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Session Id"
+      },
+      "seq": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Seq"
+      },
+      "payload": {
+        "additionalProperties": true,
+        "title": "Payload",
+        "type": "object"
+      }
+    },
+    "required": [
+      "v",
+      "type",
+      "id"
+    ],
+    "title": "Envelope",
+    "type": "object"
+  },
+  "channels": {
+    "control_in": {
+      "session.create": "#/$defs/SessionCreate",
+      "monitoring.start": "#/$defs/Empty",
+      "verification.retry": "#/$defs/Empty",
+      "session.end": "#/$defs/SessionEnd",
+      "session.snapshot.request": "#/$defs/Empty",
+      "control.resume": "#/$defs/ControlResume",
+      "ping": "#/$defs/Empty"
+    },
+    "control_out": {
+      "ack": "#/$defs/Ack",
+      "session.created": "#/$defs/SessionCreated",
+      "state.changed": "#/$defs/StateChanged",
+      "stream.status": "#/$defs/StreamStatus",
+      "warning": "#/$defs/WarningMsg",
+      "verification.result": "#/$defs/VerificationResult",
+      "violation.started": "#/$defs/ViolationStartedMsg",
+      "violation.ended": "#/$defs/ViolationEndedMsg",
+      "session.status": "#/$defs/SessionStatus",
+      "session.report": "#/$defs/SessionReport",
+      "session.snapshot": "#/$defs/SessionSnapshot",
+      "error": "#/$defs/ErrorMsg",
+      "pong": "#/$defs/Pong"
+    },
+    "stream_in": {
+      "stream.hello": "#/$defs/StreamHello",
+      "client.event": "#/$defs/ClientEvent",
+      "ping": "#/$defs/Empty"
+    },
+    "stream_out": {
+      "stream.ready": "#/$defs/StreamReady",
+      "stream.config": "#/$defs/StreamReady",
+      "hint": "#/$defs/HintMsg",
+      "frame.result": "#/$defs/FrameResult",
+      "stream.closed": "#/$defs/StreamClosed",
+      "error": "#/$defs/ErrorMsg",
+      "pong": "#/$defs/Pong"
+    }
+  },
+  "$defs": {
+    "Ack": {
+      "properties": {
+        "ref_id": {
+          "title": "Ref Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref_id"
+      ],
+      "title": "Ack",
+      "type": "object"
+    },
+    "ClientEvent": {
+      "properties": {
+        "code": {
+          "enum": [
+            "CAMERA_PERMISSION_DENIED",
+            "CAMERA_NOT_FOUND",
+            "CAMERA_ENDED",
+            "PAGE_HIDDEN",
+            "PAGE_VISIBLE",
+            "WINDOW_BLUR",
+            "WINDOW_FOCUS"
+          ],
+          "title": "Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "title": "ClientEvent",
+      "type": "object"
+    },
+    "ClientInfo": {
+      "properties": {
+        "sdk_version": {
+          "default": "unknown",
+          "maxLength": 32,
+          "title": "Sdk Version",
+          "type": "string"
+        },
+        "user_agent": {
+          "default": "",
+          "maxLength": 512,
+          "title": "User Agent",
+          "type": "string"
+        },
+        "camera_label": {
+          "default": "",
+          "maxLength": 256,
+          "title": "Camera Label",
+          "type": "string"
+        },
+        "width": {
+          "default": 0,
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "default": 0,
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Height",
+          "type": "integer"
+        }
+      },
+      "title": "ClientInfo",
+      "type": "object"
+    },
+    "ControlResume": {
+      "properties": {
+        "sessions": {
+          "items": {
+            "$ref": "#/$defs/ResumeItem"
+          },
+          "maxItems": 10000,
+          "title": "Sessions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sessions"
+      ],
+      "title": "ControlResume",
+      "type": "object"
+    },
+    "Empty": {
+      "properties": {},
+      "title": "Empty",
+      "type": "object"
+    },
+    "ErrorMsg": {
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_MESSAGE",
+            "UNSUPPORTED_VERSION",
+            "UNAUTHORIZED",
+            "FORBIDDEN_ORIGIN",
+            "INVALID_TOKEN",
+            "INVALID_STATE",
+            "UNKNOWN_SESSION",
+            "SESSION_ALREADY_ACTIVE",
+            "CAPACITY_EXCEEDED",
+            "REFERENCE_INVALID",
+            "FRAME_REJECTED",
+            "RATE_LIMITED",
+            "EVENTS_LOST",
+            "SNAPSHOT_UNAVAILABLE",
+            "INTERNAL_ERROR"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "subcode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subcode"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "ref_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref Id"
+        },
+        "fatal": {
+          "default": false,
+          "title": "Fatal",
+          "type": "boolean"
+        },
+        "details": {
+          "additionalProperties": true,
+          "title": "Details",
+          "type": "object"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ErrorMsg",
+      "type": "object"
+    },
+    "FailureReason": {
+      "enum": [
+        "TIMEOUT_NO_MATCH",
+        "TIMEOUT_NO_FACE",
+        "TIMEOUT_LOW_LIGHT",
+        "LIVENESS_FAILED"
+      ],
+      "title": "FailureReason",
+      "type": "string"
+    },
+    "FrameResult": {
+      "properties": {
+        "faces": {
+          "items": {
+            "$ref": "#/$defs/OverlayFace"
+          },
+          "title": "Faces",
+          "type": "array"
+        },
+        "brightness": {
+          "title": "Brightness",
+          "type": "number"
+        },
+        "state": {
+          "$ref": "#/$defs/SessionState"
+        }
+      },
+      "required": [
+        "faces",
+        "brightness",
+        "state"
+      ],
+      "title": "FrameResult",
+      "type": "object"
+    },
+    "Hint": {
+      "description": "Guidance shown to the student. Never reveals detection details (e.g. spoofing).",
+      "enum": [
+        "LOW_LIGHT",
+        "NO_FACE",
+        "MULTIPLE_FACES",
+        "FACE_TOO_SMALL",
+        "LOOK_AT_CAMERA",
+        "HOLD_STILL",
+        "MATCHING",
+        "VERIFIED",
+        "VERIFICATION_FAILED",
+        "WAITING",
+        "MONITORING"
+      ],
+      "title": "Hint",
+      "type": "string"
+    },
+    "HintMsg": {
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/Hint"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "progress": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Progress"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "HintMsg",
+      "type": "object"
+    },
+    "OverlayFace": {
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "w": {
+          "title": "W",
+          "type": "number"
+        },
+        "h": {
+          "title": "H",
+          "type": "number"
+        },
+        "primary": {
+          "default": false,
+          "title": "Primary",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "title": "OverlayFace",
+      "type": "object"
+    },
+    "Pong": {
+      "properties": {
+        "ref_id": {
+          "title": "Ref Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref_id"
+      ],
+      "title": "Pong",
+      "type": "object"
+    },
+    "ReferenceImage": {
+      "properties": {
+        "format": {
+          "enum": [
+            "jpeg",
+            "png"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "data_base64": {
+          "minLength": 1,
+          "title": "Data Base64",
+          "type": "string"
+        }
+      },
+      "required": [
+        "format",
+        "data_base64"
+      ],
+      "title": "ReferenceImage",
+      "type": "object"
+    },
+    "ReportViolation": {
+      "properties": {
+        "violation_id": {
+          "title": "Violation Id",
+          "type": "string"
+        },
+        "code": {
+          "$ref": "#/$defs/ViolationCode"
+        },
+        "started_at": {
+          "title": "Started At",
+          "type": "string"
+        },
+        "duration_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration S"
+        }
+      },
+      "required": [
+        "violation_id",
+        "code",
+        "started_at",
+        "duration_s"
+      ],
+      "title": "ReportViolation",
+      "type": "object"
+    },
+    "ResumeItem": {
+      "properties": {
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "last_seq": {
+          "minimum": 0,
+          "title": "Last Seq",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "session_id",
+        "last_seq"
+      ],
+      "title": "ResumeItem",
+      "type": "object"
+    },
+    "SessionCreate": {
+      "properties": {
+        "exam_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Exam Id",
+          "type": "string"
+        },
+        "candidate_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/SessionMode",
+          "default": "OFFICIAL_PHOTO"
+        },
+        "reference_image": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReferenceImage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "exam_id",
+        "candidate_id"
+      ],
+      "title": "SessionCreate",
+      "type": "object"
+    },
+    "SessionCreated": {
+      "properties": {
+        "ref_id": {
+          "title": "Ref Id",
+          "type": "string"
+        },
+        "exam_id": {
+          "title": "Exam Id",
+          "type": "string"
+        },
+        "candidate_id": {
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/SessionMode"
+        },
+        "stream_url": {
+          "title": "Stream Url",
+          "type": "string"
+        },
+        "stream_token": {
+          "title": "Stream Token",
+          "type": "string"
+        },
+        "expires_at": {
+          "title": "Expires At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref_id",
+        "exam_id",
+        "candidate_id",
+        "mode",
+        "stream_url",
+        "stream_token",
+        "expires_at"
+      ],
+      "title": "SessionCreated",
+      "type": "object"
+    },
+    "SessionEnd": {
+      "properties": {
+        "reason": {
+          "default": "EXAM_FINISHED",
+          "enum": [
+            "EXAM_FINISHED",
+            "EXAM_CANCELLED",
+            "CANDIDATE_LEFT",
+            "PROCTOR_ENDED"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "title": "SessionEnd",
+      "type": "object"
+    },
+    "SessionMode": {
+      "enum": [
+        "OFFICIAL_PHOTO",
+        "ENROLLMENT_ONLY"
+      ],
+      "title": "SessionMode",
+      "type": "string"
+    },
+    "SessionReport": {
+      "properties": {
+        "exam_id": {
+          "title": "Exam Id",
+          "type": "string"
+        },
+        "candidate_id": {
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/SessionMode"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VerificationResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "started_at": {
+          "title": "Started At",
+          "type": "string"
+        },
+        "ended_at": {
+          "title": "Ended At",
+          "type": "string"
+        },
+        "end_reason": {
+          "title": "End Reason",
+          "type": "string"
+        },
+        "monitored_s": {
+          "title": "Monitored S",
+          "type": "number"
+        },
+        "risk_score": {
+          "title": "Risk Score",
+          "type": "integer"
+        },
+        "risk_level": {
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ],
+          "title": "Risk Level",
+          "type": "string"
+        },
+        "violations": {
+          "items": {
+            "$ref": "#/$defs/ReportViolation"
+          },
+          "title": "Violations",
+          "type": "array"
+        },
+        "totals_s": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Totals S",
+          "type": "object"
+        }
+      },
+      "required": [
+        "exam_id",
+        "candidate_id",
+        "mode",
+        "verification",
+        "started_at",
+        "ended_at",
+        "end_reason",
+        "monitored_s",
+        "risk_score",
+        "risk_level",
+        "violations",
+        "totals_s"
+      ],
+      "title": "SessionReport",
+      "type": "object"
+    },
+    "SessionSnapshot": {
+      "properties": {
+        "ref_id": {
+          "title": "Ref Id",
+          "type": "string"
+        },
+        "format": {
+          "const": "jpeg",
+          "default": "jpeg",
+          "title": "Format",
+          "type": "string"
+        },
+        "data_base64": {
+          "title": "Data Base64",
+          "type": "string"
+        },
+        "captured_at": {
+          "title": "Captured At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref_id",
+        "data_base64",
+        "captured_at"
+      ],
+      "title": "SessionSnapshot",
+      "type": "object"
+    },
+    "SessionState": {
+      "enum": [
+        "CREATED",
+        "VERIFYING",
+        "VERIFICATION_FAILED",
+        "VERIFIED",
+        "MONITORING",
+        "ENDED"
+      ],
+      "title": "SessionState",
+      "type": "string"
+    },
+    "SessionStatus": {
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/SessionState"
+        },
+        "stream_connected": {
+          "title": "Stream Connected",
+          "type": "boolean"
+        },
+        "analysis_fps": {
+          "title": "Analysis Fps",
+          "type": "number"
+        },
+        "active_violations": {
+          "items": {
+            "$ref": "#/$defs/ViolationCode"
+          },
+          "title": "Active Violations",
+          "type": "array"
+        },
+        "active_warnings": {
+          "items": {
+            "$ref": "#/$defs/WarningCode"
+          },
+          "title": "Active Warnings",
+          "type": "array"
+        },
+        "risk_score": {
+          "default": 0,
+          "title": "Risk Score",
+          "type": "integer"
+        },
+        "risk_level": {
+          "default": "LOW",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ],
+          "title": "Risk Level",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "stream_connected",
+        "analysis_fps",
+        "active_violations"
+      ],
+      "title": "SessionStatus",
+      "type": "object"
+    },
+    "StateChanged": {
+      "properties": {
+        "previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SessionState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current": {
+          "$ref": "#/$defs/SessionState"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "previous",
+        "current",
+        "reason"
+      ],
+      "title": "StateChanged",
+      "type": "object"
+    },
+    "StreamClosed": {
+      "properties": {
+        "reason": {
+          "enum": [
+            "SESSION_ENDED",
+            "REPLACED_BY_NEW_CONNECTION",
+            "RATE_LIMITED",
+            "SERVER_SHUTDOWN"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "StreamClosed",
+      "type": "object"
+    },
+    "StreamHello": {
+      "properties": {
+        "stream_token": {
+          "maxLength": 256,
+          "minLength": 10,
+          "title": "Stream Token",
+          "type": "string"
+        },
+        "client": {
+          "$ref": "#/$defs/ClientInfo"
+        }
+      },
+      "required": [
+        "stream_token"
+      ],
+      "title": "StreamHello",
+      "type": "object"
+    },
+    "StreamReady": {
+      "properties": {
+        "target_fps": {
+          "title": "Target Fps",
+          "type": "number"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "jpeg_quality": {
+          "title": "Jpeg Quality",
+          "type": "number"
+        },
+        "send_overlay": {
+          "default": true,
+          "title": "Send Overlay",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target_fps",
+        "width",
+        "height",
+        "jpeg_quality"
+      ],
+      "title": "StreamReady",
+      "type": "object"
+    },
+    "StreamStatus": {
+      "properties": {
+        "connected": {
+          "title": "Connected",
+          "type": "boolean"
+        },
+        "client_event": {
+          "anyOf": [
+            {
+              "enum": [
+                "CAMERA_PERMISSION_DENIED",
+                "CAMERA_NOT_FOUND",
+                "CAMERA_ENDED",
+                "PAGE_HIDDEN",
+                "PAGE_VISIBLE",
+                "WINDOW_BLUR",
+                "WINDOW_FOCUS"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Client Event"
+        },
+        "camera_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Camera Label"
+        }
+      },
+      "required": [
+        "connected"
+      ],
+      "title": "StreamStatus",
+      "type": "object"
+    },
+    "VerificationResult": {
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/VerificationStatus"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FailureReason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reverification": {
+          "default": false,
+          "title": "Reverification",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "VerificationResult",
+      "type": "object"
+    },
+    "VerificationStatus": {
+      "enum": [
+        "VERIFIED",
+        "ENROLLED",
+        "FAILED"
+      ],
+      "title": "VerificationStatus",
+      "type": "string"
+    },
+    "ViolationCode": {
+      "enum": [
+        "USER_MISSING",
+        "MULTIPLE_FACES",
+        "IDENTITY_MISMATCH",
+        "SPOOFING_ATTEMPT",
+        "STREAM_INTERRUPTED"
+      ],
+      "title": "ViolationCode",
+      "type": "string"
+    },
+    "ViolationEndedMsg": {
+      "properties": {
+        "violation_id": {
+          "title": "Violation Id",
+          "type": "string"
+        },
+        "code": {
+          "$ref": "#/$defs/ViolationCode"
+        },
+        "duration_s": {
+          "title": "Duration S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "violation_id",
+        "code",
+        "duration_s"
+      ],
+      "title": "ViolationEndedMsg",
+      "type": "object"
+    },
+    "ViolationStartedMsg": {
+      "properties": {
+        "violation_id": {
+          "title": "Violation Id",
+          "type": "string"
+        },
+        "code": {
+          "$ref": "#/$defs/ViolationCode"
+        },
+        "condition_since": {
+          "title": "Condition Since",
+          "type": "string"
+        },
+        "tolerance_s": {
+          "title": "Tolerance S",
+          "type": "number"
+        },
+        "details": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "title": "Details",
+          "type": "object"
+        }
+      },
+      "required": [
+        "violation_id",
+        "code",
+        "condition_since",
+        "tolerance_s"
+      ],
+      "title": "ViolationStartedMsg",
+      "type": "object"
+    },
+    "WarningCode": {
+      "enum": [
+        "LOW_LIGHT",
+        "LOOKING_AWAY"
+      ],
+      "title": "WarningCode",
+      "type": "string"
+    },
+    "WarningMsg": {
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/WarningCode"
+        },
+        "active": {
+          "title": "Active",
+          "type": "boolean"
+        },
+        "details": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "title": "Details",
+          "type": "object"
+        }
+      },
+      "required": [
+        "code",
+        "active"
+      ],
+      "title": "WarningMsg",
+      "type": "object"
+    }
+  }
+}
