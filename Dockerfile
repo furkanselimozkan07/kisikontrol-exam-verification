@@ -17,8 +17,10 @@ RUN uv sync --frozen --no-dev \
 
 RUN useradd --system --uid 10001 kisikontrol && chown -R kisikontrol /app/models
 USER kisikontrol
-ENV KISIKONTROL__WORKERS__MODEL_DIR=/app/models
+ENV KISIKONTROL__WORKERS__MODEL_DIR=/app/models \
+    PATH="/app/.venv/bin:$PATH"
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=3s --start-period=60s \
   CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health').status==200 else 1)"
-CMD ["uv", "run", "--no-sync", "kisikontrol-server", "--config", "config/default.toml"]
+# Run from the virtualenv directly: the non-root user has no home for uv's cache.
+CMD ["kisikontrol-server", "--config", "config/default.toml"]
