@@ -242,3 +242,14 @@ def test_health_metrics_and_sdk(h):
     sdk = h.client.get("/sdk/kisikontrol-client.js")
     assert sdk.status_code == 200
     assert "javascript" in sdk.headers["content-type"]
+
+
+def test_candidate_can_start_again_right_after_the_session_ended(h):
+    with h.control() as ws:
+        ctl = Channel(ws)
+        sid = create(ctl, candidate="S9")["session_id"]
+        ctl.send("session.end", {"reason": "EXAM_CANCELLED"}, session_id=sid)
+        ctl.expect("session.report")
+        # no tick in between: the slot must be free immediately
+        again = create(ctl, candidate="S9")
+        assert again["session_id"] != sid

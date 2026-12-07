@@ -236,6 +236,9 @@ class SessionManager:
         self, conn: ControlConnection, env: p.Envelope, cmd: p.SessionCreate
     ) -> None:
         key = (cmd.exam_id, cmd.candidate_id)
+        previous = self.sessions.get(self._active_candidate.get(key, ""))
+        if previous is not None and previous.ended:
+            self._release(previous)  # ended since the last tick
 
         def reject(code: p.ErrorCode, message: str, subcode: str | None = None) -> None:
             self.metrics.sessions_rejected.labels(code).inc()
