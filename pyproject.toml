@@ -49,6 +49,7 @@ packages = ["src/kisikontrol", "src/esinav_demo"]
 line-length = 100
 target-version = "py311"
 src = ["src", "tests", "tools"]
+extend-exclude = ["legacy"]  # archived prototype, kept as it was
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "TID", "PT", "ASYNC", "S", "N"]
