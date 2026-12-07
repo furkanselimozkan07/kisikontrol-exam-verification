@@ -29,8 +29,9 @@ Read the relevant document before changing behaviour:
 The developer, Selim, is a computer engineering student learning professional software
 development end to end through this project.
 - Talk to Selim in **Turkish** (he writes informally, mixed Turkish/English), keep answers short
-  and answer his latest question first. Code, identifiers, docstrings, commit messages, README
-  and `docs/` are **English**. User-facing demo UI text is **Turkish**.
+  and answer his latest question first. Code, identifiers, docstrings, commit messages and `docs/`
+  are **English**. `README.md` and `docs/teknik-rapor.md` are **Turkish** (the users are at
+  ESTÜ); keep `README.en.md` in sync with `README.md`. User-facing demo UI text is **Turkish**.
 - Present a short plan (files, tests, why) and wait for approval before implementing.
 - After each meaningful step add a 1–3 sentence **"Neden?"** naming the concept
   (dependency injection, hysteresis, backpressure, ...) so he can look it up.

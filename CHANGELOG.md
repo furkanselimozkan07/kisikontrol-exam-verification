@@ -3,6 +3,14 @@
 All notable changes are documented here ([Keep a Changelog](https://keepachangelog.com/),
 [SemVer](https://semver.org/)).
 
+## [Unreleased]
+### Added
+- Turkish technical report for BİDB: `docs/teknik-rapor.md`.
+
+### Changed
+- `README.md` is now Turkish; the English version moved to `README.en.md`. Test count and
+  warnings brought up to date.
+
 ## [1.0.0-rc1] — 2026-12-07
 ### Added
 - Central KisiKontrol server: control channel (API key) and stream channel (session token),
