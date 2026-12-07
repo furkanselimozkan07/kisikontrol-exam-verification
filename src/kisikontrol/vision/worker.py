@@ -7,6 +7,7 @@ Functions here must be importable at module level so ``spawn`` (Windows) works.
 from __future__ import annotations
 
 import os
+import time
 from collections.abc import Sequence
 
 import cv2
@@ -29,8 +30,13 @@ def analyze(data: bytes, references: Sequence[Embedding]) -> FrameObservation:
     return _analyzer.analyze(data, references)
 
 
-def ping() -> int:
-    """Used at start-up to make sure every worker has loaded its models."""
+def ping(hold_s: float = 0.0) -> int:
+    """Used at start-up to make sure every worker has loaded its models.
+
+    ``hold_s`` keeps the worker busy briefly so that concurrent pings land on
+    different processes (the pool starts processes lazily)."""
     if _analyzer is None:  # pragma: no cover
         raise RuntimeError("worker not initialised")
+    if hold_s:
+        time.sleep(hold_s)
     return os.getpid()

@@ -81,7 +81,7 @@ class ProcessPoolInference:
         loop = asyncio.get_running_loop()
         # Touch every worker so the models are loaded before the first student arrives.
         pids = await asyncio.gather(
-            *(loop.run_in_executor(self._pool, worker.ping) for _ in range(self._workers))
+            *(loop.run_in_executor(self._pool, worker.ping, 0.3) for _ in range(self._workers))
         )
         self._ready = True
         log.info("inference.ready", workers=self._workers, pids=sorted(set(pids)))
