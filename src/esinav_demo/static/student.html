@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sınava giriş — e-Sınav demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Kisi<span>Kontrol</span></a>
+    <span class="place" id="exam-title">e-Sınav</span>
+    <div class="right"><span class="muted small" id="who"></span><span class="demo-flag">Demo</span></div>
+  </header>
+
+  <main class="page" id="main">
+    <ol class="steps" id="steps" aria-label="Sınava giriş adımları" hidden>
+      <li data-step="check"><span class="bubble">1</span>Sistem kontrolü</li>
+      <li data-step="consent"><span class="bubble">2</span>Aydınlatma metni</li>
+      <li data-step="verify"><span class="bubble">3</span>Kimlik doğrulama</li>
+      <li data-step="exam"><span class="bubble">4</span>Sınav</li>
+    </ol>
+
+    <!-- login -->
+    <section class="sheet stack" data-view="login" style="max-width:520px">
+      <h1>Sınava giriş</h1>
+      <form id="login-form" class="stack">
+        <div class="field">
+          <label for="no">Öğrenci numarası</label>
+          <input id="no" type="text" list="student-list" autocomplete="off" required>
+          <datalist id="student-list"></datalist>
+        </div>
+        <p class="notice error" id="login-err" role="alert" hidden></p>
+        <button class="btn" type="submit" id="login-btn">Devam et</button>
+      </form>
+      <p class="muted small">Listede numaranız yoksa önce <a href="/kayit">ÖBS kayıt sayfasından</a> öğrenci ekleyin.</p>
+    </section>
+
+    <!-- system check -->
+    <section class="sheet stack" data-view="check" hidden>
+      <h2>Sistem kontrolü</h2>
+      <p class="muted">Sınav boyunca kameranız açık kalacak. Başlamadan önce her şeyin çalıştığından emin olalım.</p>
+      <div class="verify-grid">
+        <div class="camera"><video id="check-video" autoplay muted playsinline></video><div class="frame-guide"></div></div>
+        <ul class="checklist" id="checklist"></ul>
+      </div>
+      <p class="notice error" id="check-err" role="alert" hidden></p>
+      <div class="row"><button class="btn" id="check-next" disabled>Devam et</button><button class="btn secondary" id="check-retry">Tekrar kontrol et</button></div>
+    </section>
+
+    <!-- consent -->
+    <section class="sheet stack" data-view="consent" hidden>
+      <h2>Kişisel verilerin işlenmesi hakkında</h2>
+      <div class="stack" style="max-width:70ch">
+        <p>Bu sınav sırasında kimliğinizi doğrulamak ve sınavın güvenliğini sağlamak için kamera görüntünüz saniyede iki kez otomatik olarak incelenir.</p>
+        <p>Görüntüleriniz <strong>kaydedilmez</strong>; yalnızca anlık olarak işlenir. Yüzünüz, öğrenci kaydınızdaki resmi fotoğrafla karşılaştırılır. Sistem yalnızca olası durumları (kamerada görünmeme, yanınızda başka biri olması gibi) gözetmene bildirir; sınavınızla ilgili kararı her zaman gözetmen verir.</p>
+        <p class="muted small">Demo metnidir. Gerçek aydınlatma metni ve açık rıza süreci BİDB tarafından hazırlanır.</p>
+      </div>
+      <label class="row" style="font-weight:400;gap:10px"><input type="checkbox" id="consent-box"> Okudum ve anladım.</label>
+      <div><button class="btn" id="consent-next" disabled>Kimlik doğrulamaya geç</button></div>
+    </section>
+
+    <!-- verify -->
+    <section class="sheet stack" data-view="verify" hidden>
+      <h2>Kimlik doğrulama</h2>
+      <div class="verify-grid">
+        <div class="camera" id="cam">
+          <video id="video" autoplay muted playsinline></video>
+          <canvas id="overlay"></canvas>
+          <div class="frame-guide"></div>
+          <p class="caption" id="conn">Bağlanıyor…</p>
+        </div>
+        <div class="stack">
+          <p class="hint" id="hint" aria-live="polite">Kameraya bakın.</p>
+          <div class="progress" aria-hidden="true"><div id="progress"></div></div>
+          <ul class="muted small" style="padding-left:18px">
+            <li>Yüzünüz çerçevenin içinde ve iyi aydınlanmış olsun.</li>
+            <li>Kamerada yalnızca siz görünün.</li>
+            <li>Gözlüğünüz parlıyorsa ekran parlaklığını azaltın.</li>
+          </ul>
+          <p class="notice error" id="verify-err" role="alert" hidden></p>
+          <button class="btn" id="start-exam" hidden>Sınava başla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- exam -->
+    <section data-view="exam" hidden>
+      <div class="exam-grid">
+        <div class="stack">
+          <div class="sheet message-banner" id="messages" hidden aria-live="assertive"></div>
+          <form class="sheet" id="exam-form"></form>
+          <div class="row"><button class="btn" id="finish">Sınavı teslim et</button>
+            <button class="btn secondary" id="fullscreen">Tam ekran</button></div>
+        </div>
+        <aside class="exam-side stack">
+          <div class="sheet stack">
+            <div class="row" style="justify-content:space-between"><span class="muted">Kalan süre</span><span class="timer" id="timer">20:00</span></div>
+            <div class="camera" style="aspect-ratio:4/3"><video id="mini" autoplay muted playsinline></video><canvas id="mini-overlay"></canvas></div>
+            <p class="row" style="gap:8px"><span class="bubble filled" id="mon-dot"></span><span id="mon-text">Sınav izleniyor</span></p>
+            <p class="small muted" id="mon-hint" aria-live="polite"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- done -->
+    <section class="sheet stack" data-view="done" hidden style="max-width:620px">
+      <h2 id="done-title">Sınavınız teslim edildi</h2>
+      <p id="done-text">Kamera kapatıldı. Bu pencereyi kapatabilirsiniz.</p>
+      <p><a href="/">Ana sayfaya dön</a></p>
+    </section>
+  </main>
+  <script type="module" src="/static/js/student.js"></script>
+</body>
+</html>

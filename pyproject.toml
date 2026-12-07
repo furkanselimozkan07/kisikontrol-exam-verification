@@ -1,0 +1,101 @@
+[project]
+name = "kisikontrol"
+version = "1.0.0rc1"
+description = "Identity verification and real-time exam monitoring service for ESTÜ e-Sınav"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Furkan Selim Özkan" }]
+license = { text = "Proprietary - developed for ESTÜ BİDB" }
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "websockets>=13",
+    "pydantic>=2.7",
+    "structlog>=24.1",
+    "prometheus-client>=0.20",
+    "numpy>=1.26",
+    "opencv-python-headless>=4.8",
+    "onnxruntime>=1.18",
+    "httpx>=0.27",  # demo e-Sınav health check
+]
+
+[project.scripts]
+kisikontrol-server = "kisikontrol.main:run"
+kisikontrol-demo = "esinav_demo.launcher:run"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "pytest-timeout>=2.3",
+    "hypothesis>=6.100",
+    "httpx>=0.27",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "playwright>=1.45",
+    "pre-commit>=3.7",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kisikontrol", "src/esinav_demo"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "tools"]
+extend-exclude = ["legacy"]  # archived prototype, kept as it was
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "TID", "PT", "ASYNC", "S", "N"]
+ignore = [
+    "S101",   # assert is fine in tests and for invariants
+    "RUF001", # Turkish characters in strings are intentional
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "N802", "E501"]
+"tools/**" = ["S"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+packages = ["kisikontrol", "esinav_demo"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["cv2", "cv2.*", "onnxruntime", "onnxruntime.*", "prometheus_client.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+timeout = 120
+addopts = "-ra --strict-markers"
+markers = [
+    "models: needs the ONNX models (run tools/download_models.py)",
+    "assets: needs the public-domain test images (run tools/fetch_test_assets.py)",
+    "e2e: real browser end-to-end test (slow)",
+    "slow: slow test",
+]
+filterwarnings = ["ignore::DeprecationWarning:websockets.*"]
+
+[tool.coverage.run]
+source = ["src/kisikontrol"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\."]

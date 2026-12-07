@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e-Sınav demo — KisiKontrol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Kisi<span>Kontrol</span></a>
+    <span class="place">e-Sınav entegrasyon demosu</span>
+    <div class="right"><span class="demo-flag">Demo ortamı, gerçek sınav değil</span></div>
+  </header>
+
+  <main class="page home">
+    <h1>Sınava giren kişi, kayıtlı öğrencinin kendisi mi?</h1>
+    <p class="lede">KisiKontrol öğrencinin yüzünü resmi fotoğrafıyla karşılaştırır, sınav boyunca
+      kamerayı saniyede iki kez inceler ve şüpheli bir durumu gözetmene anında bildirir.
+      Karar her zaman gözetmenindir; hiçbir görüntü kaydedilmez.</p>
+
+    <nav class="roles" aria-label="Demo sayfaları">
+      <a class="role" href="/kayit">
+        <span class="bubble lg">1</span>
+        <div><h2>ÖBS kaydı</h2><p>Öğrenci ekleyin ve resmi fotoğrafını kameradan çekin veya yükleyin.</p></div>
+        <span class="btn secondary small">Öğrenci ekle</span>
+      </a>
+      <a class="role" href="/ogrenci">
+        <span class="bubble lg">2</span>
+        <div><h2>Öğrenci olarak sınava gir</h2><p>Sistem kontrolü, kimlik doğrulama ve örnek sınav.</p></div>
+        <span class="btn small">Sınava gir</span>
+      </a>
+      <a class="role" href="/gozetmen">
+        <span class="bubble lg">3</span>
+        <div><h2>Gözetmen paneli</h2><p>Tüm öğrencileri canlı izleyin, uyarıları görün, rapor alın.</p></div>
+        <span class="btn secondary small">Paneli aç</span>
+      </a>
+    </nav>
+
+    <p class="status-line" id="status"><span class="bubble idle" id="status-dot"></span><span>Sunucu durumu kontrol ediliyor…</span></p>
+    <p class="muted small" style="margin-top:8px">İpucu: öğrenci ve gözetmen sayfalarını iki ayrı pencerede yan yana açın.</p>
+  </main>
+
+  <script type="module">
+    import { api } from "/static/js/common.js";
+    const line = document.getElementById("status");
+    const dot = document.getElementById("status-dot");
+    async function check() {
+      try {
+        const h = await api("/api/health");
+        const kk = h.kisikontrol;
+        if (kk.reachable && kk.ready && h.control_connected) {
+          dot.className = "bubble filled";
+          line.lastElementChild.textContent = `KisiKontrol hazır (sürüm ${kk.version}), ${kk.active_sessions} aktif oturum.`;
+        } else {
+          dot.className = "bubble amber filled";
+          line.lastElementChild.textContent = kk.reachable ? "KisiKontrol modelleri yüklüyor…" : "KisiKontrol sunucusuna ulaşılamıyor.";
+        }
+      } catch {
+        dot.className = "bubble alert filled";
+        line.lastElementChild.textContent = "Demo sunucusuna ulaşılamıyor.";
+      }
+    }
+    check();
+    setInterval(check, 5000);
+  </script>
+</body>
+</html>

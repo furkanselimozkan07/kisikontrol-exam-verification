@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sınav oturumu raporu — e-Sınav demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Kisi<span>Kontrol</span></a>
+    <span class="place">Oturum raporu</span>
+    <div class="right"><button class="btn secondary small no-print" onclick="print()">Yazdır / PDF</button></div>
+  </header>
+  <main class="page narrow" id="root"><p class="muted">Yükleniyor…</p></main>
+  <script type="module">
+    import { api, esc, clock, violationBubbles, VIOLATIONS, RISK_TEXT, percent } from "/static/js/common.js";
+    const id = new URLSearchParams(location.search).get("id");
+    const root = document.getElementById("root");
+    const fmt = (iso) => (iso ? new Date(iso).toLocaleString("tr-TR") : "–");
+    const secs = (n) => (n == null ? "devam ediyor" : n < 60 ? `${n.toFixed(1)} sn` : `${Math.floor(n / 60)} dk ${Math.round(n % 60)} sn`);
+    try {
+      const d = await api(`/api/exam/${encodeURIComponent(id)}/report`);
+      const s = d.session, r = d.report;
+      const v = s.verification;
+      const label = Object.fromEntries(VIOLATIONS.map((x) => [x.code, x.text]));
+      const ver = !v ? "Yapılmadı" : v.status === "VERIFIED" ? `Resmi fotoğrafla doğrulandı (güven ${percent(v.confidence)})` : v.status === "ENROLLED" ? "Resmi fotoğraf yok, yalnızca sınav başı kaydı" : "Doğrulanamadı";
+      const vrows = (r?.violations ?? []).map((x) => `<tr><td>${clock(x.started_at)}</td><td>${esc(label[x.code] ?? x.code)}</td><td>${secs(x.duration_s)}</td></tr>`).join("");
+      root.innerHTML = `
+        <section class="sheet stack">
+          <div class="report-head">
+            <div><h1>${esc(s.student.name)}</h1><p class="muted">${esc(s.student.no)}, ${esc(d.exam.title)}</p></div>
+            <div><div class="score ${s.risk_level}">${s.risk_score}</div><p class="muted small">risk puanı (${RISK_TEXT[s.risk_level]})</p></div>
+          </div>
+          <dl class="facts">
+            <div><dt>Kimlik</dt><dd>${esc(ver)}</dd></div>
+            <div><dt>Başlangıç</dt><dd>${fmt(r?.started_at ?? s.started_at)}</dd></div>
+            <div><dt>Bitiş</dt><dd>${r ? fmt(r.ended_at) : "Oturum açık"}</dd></div>
+            <div><dt>İzlenen süre</dt><dd>${r ? secs(r.monitored_s) : "–"}</dd></div>
+          </dl>
+          <div class="bubbles">${violationBubbles(s.active_violations, s.violation_counts)}</div>
+          <p class="muted small">Risk puanı yalnızca gözetmenin önceliklendirmesine yardım eder; bir karar değildir.
+            Görüntüler kaydedilmediği için rapor yalnızca olayları içerir.</p>
+        </section>
+        <section class="sheet stack"><h2>İhlaller</h2>
+          ${vrows ? `<table class="table"><thead><tr><th>Saat</th><th>Durum</th><th>Süre</th></tr></thead><tbody>${vrows}</tbody></table>` : `<p class="muted">${r ? "İhlal kaydedilmedi." : "Rapor oturum kapandığında oluşur."}</p>`}
+        </section>
+        ${d.notes.length ? `<section class="sheet stack"><h2>Gözetmen notları</h2>${d.notes.map((n) => `<p><b>${clock(n.at)}</b> ${esc(n.text)}</p>`).join("")}</section>` : ""}
+        <section class="sheet stack"><h2>Zaman çizelgesi</h2>
+          <table class="table"><tbody>${d.timeline.map((e) => `<tr><td style="width:90px">${clock(e.at)}</td><td class="${e.severity === "high" ? "" : "muted"}" style="${e.severity === "high" ? "color:var(--alert);font-weight:700" : ""}">${esc(e.text)}</td></tr>`).join("")}</tbody></table>
+        </section>`;
+    } catch (err) {
+      root.innerHTML = `<p class="notice error">Rapor yüklenemedi: ${esc(err.message)}</p>`;
+    }
+  </script>
+</body>
+</html>

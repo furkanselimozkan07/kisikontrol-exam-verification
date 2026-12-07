@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ÖBS kaydı — e-Sınav demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Kisi<span>Kontrol</span></a>
+    <span class="place">ÖBS kaydı</span>
+    <div class="right"><span class="demo-flag">Demo: veriler yalnızca bellekte tutulur</span></div>
+  </header>
+  <main class="page">
+    <div class="split">
+      <section class="sheet stack" aria-labelledby="add-title">
+        <h2 id="add-title">Öğrenci ekle</h2>
+        <p class="muted">Gerçek sistemde resmi fotoğraf ÖBS'den gelir. Demoda kameradan çekebilir veya dosya yükleyebilirsiniz.</p>
+        <form id="form" class="stack" novalidate>
+          <div class="field"><label for="no">Öğrenci numarası</label><input id="no" type="text" inputmode="numeric" autocomplete="off" required pattern="[0-9A-Za-z]{3,20}" placeholder="ör. 12343613014"></div>
+          <div class="field"><label for="name">Ad soyad</label><input id="name" type="text" autocomplete="off" required></div>
+          <div class="field">
+            <span class="visually-hidden" id="photo-label">Resmi fotoğraf</span>
+            <div class="camera" aria-labelledby="photo-label">
+              <video id="video" autoplay muted playsinline hidden></video>
+              <img id="preview" class="photo-preview" alt="Seçilen fotoğraf" hidden style="position:absolute;inset:0;height:100%">
+              <div class="frame-guide" id="guide" hidden></div>
+              <p class="caption" id="cam-caption">Fotoğraf seçilmedi</p>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button type="button" class="btn secondary" id="cam-btn">Kamerayı aç</button>
+              <button type="button" class="btn secondary" id="shot-btn" hidden>Fotoğrafı çek</button>
+              <label class="btn secondary" style="margin:0">Dosya yükle<input id="file" type="file" accept="image/jpeg,image/png" class="visually-hidden"></label>
+            </div>
+          </div>
+          <p class="notice error" id="err" role="alert" hidden></p>
+          <button class="btn" type="submit">Öğrenciyi kaydet</button>
+        </form>
+      </section>
+      <section class="sheet" aria-labelledby="list-title">
+        <h2 id="list-title">Kayıtlı öğrenciler</h2>
+        <table class="table" style="margin-top:12px">
+          <thead><tr><th>Fotoğraf</th><th>Numara</th><th>Ad soyad</th><th><span class="visually-hidden">İşlem</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="empty" id="empty" hidden>Henüz öğrenci yok. Soldaki formla ilk öğrenciyi ekleyin.</p>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/static/js/registry.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Local run of the production image. For the full demo use `uv run kisikontrol-demo`.
+services:
+  kisikontrol:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      KISIKONTROL__SERVER__CONTROL_API_KEY: ${KISIKONTROL_API_KEY:?set KISIKONTROL_API_KEY}
+      KISIKONTROL__SERVER__PUBLIC_STREAM_URL: ws://localhost:8080/v1/stream
+      KISIKONTROL__SERVER__STREAM_ALLOWED_ORIGINS: '["http://localhost:8000"]'
+      KISIKONTROL__WORKERS__COUNT: "2"

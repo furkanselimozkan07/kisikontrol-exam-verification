@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, types, unit, contract, integration (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run python tools/export_schema.py --check
+      - run: uv run pytest tests/unit tests/contract tests/integration -q --cov --cov-report=term
+
+  models-and-browser:
+    name: Real models + browser E2E
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - uses: actions/cache@v4
+        with:
+          path: |
+            models
+            tests/assets
+          key: models-assets-${{ hashFiles('src/kisikontrol/vision/registry.py', 'tools/fetch_test_assets.py') }}
+      - run: uv run python tools/download_models.py
+      - run: uv run python tools/fetch_test_assets.py
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run pytest tests/adapters tests/e2e -q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-screenshots
+          path: test-results/e2e/
+          if-no-files-found: ignore
+
+  docker:
+    name: Docker image builds and becomes healthy
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t kisikontrol:ci .
+      - name: Start and wait for /health
+        run: |
+          docker run -d --name kk -p 8080:8080 -e KISIKONTROL__SERVER__CONTROL_API_KEY=ci-key kisikontrol:ci
+          for i in $(seq 1 60); do
+            if curl -fs http://localhost:8080/health; then exit 0; fi
+            sleep 2
+          done
+          docker logs kk
+          exit 1

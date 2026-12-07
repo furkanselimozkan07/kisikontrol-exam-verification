@@ -14,3 +14,28 @@ obj/
 *.class
 .idea/workspace.xml
 .env
+
+# --- KisiKontrol ---
+# Models are downloaded and SHA-256 verified by tools/download_models.py
+models/*
+!models/README.md
+# Public-domain test portraits, fetched by tools/fetch_test_assets.py
+tests/assets/
+# Privacy (ADR-0006): never commit real faces, recordings or demo data
+tests/fixtures/private/
+recordings/
+*.mp4
+*.y4m
+*.mjpeg
+.demo-data/
+# Tooling
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+*.egg-info/
+test-results/
+playwright-report/
+config/local.toml
