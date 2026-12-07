@@ -1,0 +1,75 @@
+# KisiKontrol - production configuration template.
+# Values not listed here use the code defaults in src/kisikontrol/infra/config.py.
+# Secrets come from the environment only:
+#   KISIKONTROL__SERVER__CONTROL_API_KEY=<long random string shared with the e-Sınav backend>
+# Any value can be overridden the same way, e.g. KISIKONTROL__WORKERS__COUNT=48
+
+[server]
+host = "0.0.0.0"
+port = 8080
+# URL that student browsers use; TLS is terminated by the reverse proxy (nginx).
+public_stream_url = "wss://kisikontrol.example.edu.tr/v1/stream"
+stream_allowed_origins = ["https://esinav.example.edu.tr"]
+
+[limits]
+max_sessions = 300            # ADR-0011, profile P2
+max_frame_bytes = 300_000
+max_client_fps = 5.0
+stream_token_ttl_s = 900
+session_idle_timeout_s = 900
+
+[workers]
+count = 0                     # 0 = CPU cores - 1
+model_dir = "models"
+
+[stream]
+target_fps = 2.0
+width = 640
+height = 480
+jpeg_quality = 0.75
+send_overlay = true
+
+[session]
+default_mode = "OFFICIAL_PHOTO"   # V-06: official registry photo (ADR-0010)
+
+[quality]
+min_brightness = 50.0
+min_face_sharpness = 12.0
+min_face_px = 64
+max_yaw_ratio = 0.35
+
+[matching]
+threshold = 0.85              # calibrated confidence (ADR-0004)
+
+[liveness]
+enabled = true
+spoof_threshold = 0.5
+
+[verification]
+consecutive_frames = 3
+timeout_s = 60
+
+[monitoring]
+max_frame_gap_s = 1.5
+student_hints = true
+
+# Starting values; calibrated with the scenario tests (V-03).
+[monitoring.violations.USER_MISSING]
+tolerance_s = 3.0
+[monitoring.violations.MULTIPLE_FACES]
+tolerance_s = 2.0
+[monitoring.violations.IDENTITY_MISMATCH]
+tolerance_s = 0.5
+min_frames = 2
+[monitoring.violations.SPOOFING_ATTEMPT]
+tolerance_s = 5.0
+clear_after_s = 1.5
+[monitoring.violations.STREAM_INTERRUPTED]
+tolerance_s = 5.0
+
+[privacy]
+allow_proctor_snapshot = false    # ADR-0012: only with BİDB / KVKK approval
+
+[logging]
+level = "INFO"
+json_output = true
