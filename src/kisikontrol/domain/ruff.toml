@@ -1,0 +1,12 @@
+# The domain layer must stay pure (ADR-0003): standard library only, no I/O.
+extend = "../../../pyproject.toml"
+
+[lint.flake8-tidy-imports.banned-api]
+"cv2".msg = "domain/ must not depend on OpenCV (ADR-0003)"
+"numpy".msg = "domain/ must not depend on numpy (ADR-0003)"
+"onnxruntime".msg = "domain/ must not depend on onnxruntime (ADR-0003)"
+"fastapi".msg = "domain/ must not depend on the web framework (ADR-0003)"
+"starlette".msg = "domain/ must not depend on the web framework (ADR-0003)"
+"websockets".msg = "domain/ must not depend on the network layer (ADR-0003)"
+"pydantic".msg = "domain/ uses plain dataclasses (ADR-0003)"
+"time".msg = "domain/ gets time from the caller, never from the system clock (ADR-0007)"
