@@ -484,7 +484,7 @@ tarayıcıda doğrulandı; tasarım görüntü saklamadan ve kararı insana bır
 sonraki adım, BİDB'nin yukarıdaki listedeki bilgileri ve altyapıyı sağlamasıyla gerçek
 kameralarda kalibrasyon ve e-Sınav entegrasyonudur.
 
-**Kaynak kod ve belgeler:** github.com/furkanselimozkan07/kisikontrol-exam-verification (özel
-depo; erişim için geliştiriciyle iletişime geçin).
+**Kaynak kod ve belgeler:** https://github.com/furkanselimozkan07/kisikontrol-exam-verification
+(herkese açık depo).
 
 **Hazırlayan:** Furkan Selim Özkan – Bilgisayar Mühendisliği, Eskişehir Teknik Üniversitesi

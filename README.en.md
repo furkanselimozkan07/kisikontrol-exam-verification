@@ -5,7 +5,8 @@
 **Identity verification and real-time exam monitoring for ESTÜ's web-based e-Sınav.**
 Developed for Eskişehir Technical University's IT Department (BİDB).
 
-> Private repository. Developed for an institutional system; do not publish without BİDB's approval.
+> Public repository, open for BİDB's review and the e-Sınav integration. It contains no real
+> person's image, no model files and no secrets.
 
 Students take the exam on their own laptops in a browser. A small script in the exam page sends
 two camera frames per second to the KisiKontrol server, which
