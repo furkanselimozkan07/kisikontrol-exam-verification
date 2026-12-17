@@ -5,7 +5,7 @@
 **ESTÜ'nün web tabanlı e-Sınav sistemi için kimlik doğrulama ve gerçek zamanlı sınav izleme.**
 Eskişehir Teknik Üniversitesi Bilgi İşlem Daire Başkanlığı (BİDB) için geliştirilmiştir.
 
-> Açık kaynak kodlu depo. BİDB'nin incelemesi ve e-Sınav entegrasyonu için herkese açıktır.
+> Herkese açık depo. BİDB'nin incelemesi ve e-Sınav entegrasyonu için herkese açıktır.
 > Depoda hiçbir gerçek kişi görüntüsü, model dosyası veya gizli anahtar bulunmaz.
 
 Öğrenciler sınava kendi dizüstü bilgisayarlarında, tarayıcıdan girer; bilgisayarlarına hiçbir
